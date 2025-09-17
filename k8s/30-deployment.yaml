@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drasi-operator
+  namespace: drasi-operator
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: drasi-operator
+  template:
+    metadata:
+      labels:
+        app: drasi-operator
+    spec:
+      serviceAccountName: drasi-operator
+      containers:
+        - name: drasi-operator
+          image: drasi-operator:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SA_NAME
+              value: drasi-operator
