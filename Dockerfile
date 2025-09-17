@@ -10,9 +10,7 @@ ARG DRASI_VERSION=0.6.1
 RUN wget https://raw.githubusercontent.com/drasi-project/drasi-platform/main/cli/installers/install-drasi-cli.sh -O install-drasi-cli.sh && \
   chmod +x install-drasi-cli.sh && \
   bash install-drasi-cli.sh ${DRASI_VERSION} && \
-  rm install-drasi-cli.sh && \
-  chown kopf:kopf /usr/local/bin/drasi && \
-  drasi version
+  rm install-drasi-cli.sh
 
 USER kopf
 
