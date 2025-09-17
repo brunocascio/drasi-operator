@@ -23,4 +23,4 @@ COPY src/ ./
 
 ENTRYPOINT [ "bash", "entrypoint.sh" ]
 
-CMD ["kopf", "run", "--standalone", "--all-namespaces", "handler.py"]
+CMD ["kopf", "run", "--standalone", "--all-namespaces", "--liveness=http://0.0.0.0:8080/healthz", "handler.py"]
