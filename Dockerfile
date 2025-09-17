@@ -1,9 +1,13 @@
 ARG REGISTRY_URL=docker.io
 
-FROM ${REGISTRY_URL}/python:3-alpine
+FROM ${REGISTRY_URL}/python:3-slim
 
 # Copy drasi binary (replace with correct download/URL)
-RUN apk --no-cache add bash kubectl && adduser --disabled-password kopf
+RUN apt-get update && apt-get install -y bash wget curl && \
+  curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && \
+  chmod +x kubectl && mv kubectl /usr/local/bin/ && \
+  adduser --disabled-password --gecos '' kopf && \
+  apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ARG DRASI_VERSION=0.6.1
 
