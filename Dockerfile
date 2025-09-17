@@ -1,4 +1,6 @@
-FROM python:3-alpine
+ARG REGISTRY_URL=docker.io
+
+FROM ${REGISTRY_URL}/python:3-alpine
 
 # Copy drasi binary (replace with correct download/URL)
 RUN apk --no-cache add bash kubectl && adduser --disabled-password kopf
