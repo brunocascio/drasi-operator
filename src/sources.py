@@ -10,6 +10,6 @@ def delete_source(spec, name, namespace, **kwargs):
 @kopf.on.create('drasi.solutions.dev', 'v1alpha1', 'drasisources')
 @kopf.on.resume('drasi.solutions.dev', 'v1alpha1', 'drasisources')
 @kopf.on.update('drasi.solutions.dev', 'v1alpha1', 'drasisources')
-def update_source(spec, name, namespace, **kwargs):
+def apply_source(spec, name, namespace, **kwargs):
   manifest = spec.get("manifest")
   apply_drasi_manifest(manifest)

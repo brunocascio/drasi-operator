@@ -8,7 +8,7 @@ spec:
     kind: ContinuousQuery
     name: query
     spec:
-      mode: query
+      mode: sample-query
       sources:    
         subscriptions:
           - id: source
