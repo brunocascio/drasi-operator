@@ -3,7 +3,5 @@
 
 # Import DrasiSource handlers
 import sources
-
-# Future CRD handlers can be imported here
-# import queries
-# import sinks
+import reactions
+import queries

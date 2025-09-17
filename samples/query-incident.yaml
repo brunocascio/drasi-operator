@@ -1,0 +1,33 @@
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiQuery
+metadata:
+  name: sample-query
+spec:
+  manifest:
+    apiVersion: v1
+    kind: ContinuousQuery
+    name: query
+    spec:
+      mode: query
+      sources:    
+        subscriptions:
+          - id: source
+            nodes:
+              - sourceLabel: Vehicle
+            pipeline:
+              - extract-tires
+        middleware:
+          - name: extract-tires
+            kind: unwind
+            Vehicle:
+              - selector: $.tires[*]
+                label: Tire
+                key: $.position
+                relation: HAS
+      query: >
+        MATCH
+            (v:Vehicle)-[:HAS]->(t:Tire)
+        RETURN
+            v.id,
+            t.position,
+            t.pressure    

@@ -21,10 +21,10 @@ deploy: load
 	kubectl replace --force -f k8s/30-deployment.yaml
 
 apply-sample:
-	kubectl apply --force -f samples/source-postgres.yaml
+	kubectl apply --force -f samples/
 
 delete-sample:
-	kubectl delete -f samples/source-postgres.yaml
+	kubectl delete -f samples/
 
 clean:
 	kind delete cluster --name $(KIND_CLUSTER_NAME)
