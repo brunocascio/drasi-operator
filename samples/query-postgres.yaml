@@ -1,0 +1,20 @@
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiQuery
+metadata:
+  name: sample-query
+spec:
+  manifest:
+    kind: ContinuousQuery
+    apiVersion: v1
+    name: sample-query
+    spec:
+      mode: query
+      sources:
+        subscriptions:
+          - id: sample-postgres-source
+      query: >
+        MATCH (i:Item)
+        RETURN
+          i.id as Id,
+          i.name as Name,
+          i.category as Category

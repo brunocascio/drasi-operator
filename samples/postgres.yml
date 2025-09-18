@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: drasi-data-init
+data:
+  init.sql: >
+    CREATE TABLE public."Item" (
+        "id" INTEGER NOT NULL PRIMARY KEY,
+        "name" CHARACTER VARYING(100) NOT NULL,
+        "category" CHARACTER VARYING(10) NOT NULL
+    );
+    INSERT INTO public."Item" VALUES (1, 'Item 1', 'A');
+    INSERT INTO public."Item" VALUES (2, 'Item 2', 'B');
+    INSERT INTO public."Item" VALUES (3, 'Item 3', 'A');
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: drasi-pg-config
+  labels:
+    app: drasi-postgres
+data:
+  POSTGRES_DB: postgres
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drasi-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: drasi-postgres
+  template:
+    metadata:
+      labels:
+        app: drasi-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          args: ["-c", "wal_level=logical"]
+          volumeMounts:
+          - name: init
+            mountPath: "/docker-entrypoint-initdb.d"
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: drasi-pg-config
+      volumes:
+        - name: init
+          configMap:
+            name: drasi-data-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: drasi-postgres
+  labels:
+    app: drasi-postgres
+spec:
+  type: ClusterIP
+  ports:
+   - port: 5432
+  selector:
+   app: drasi-postgres

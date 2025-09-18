@@ -1,18 +1,15 @@
 apiVersion: drasi.solutions.dev/v1alpha1
 kind: DrasiReaction
 metadata:
-  name: sample-debug-reaction
+  name: sample-reaction
 spec:
   manifest:
-    apiVersion: v1
     kind: Reaction
-    name: sample-debug-reaction
+    apiVersion: v1
+    name: sample-reaction
     spec:
       kind: Debug
       queries:
-        hello-world-from:
-        message-count:
-        inactive-people:
+        sample-query:
       endpoints:
-        gateway: 8080    
-
+        gateway: 8080

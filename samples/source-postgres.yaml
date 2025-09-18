@@ -10,11 +10,11 @@ spec:
     spec:
       kind: PostgreSQL
       properties:
-        host: postgres
+        host: drasi-postgres.default.svc.cluster.local
         port: 5432
         user: postgres
         password: postgres
         database: postgres
         ssl: false
         tables:
-          - public.users
+          - public.Item
