@@ -10,6 +10,6 @@ spec:
     spec:
       kind: Debug
       queries:
-        sample-query:
+        sample-query: ""
       endpoints:
         gateway: 8080

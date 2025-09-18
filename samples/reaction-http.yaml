@@ -1,0 +1,24 @@
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReaction
+metadata:
+  name: http-reaction
+spec:
+  manifest:
+    kind: Reaction
+    apiVersion: v1
+    name: http-reaction
+    spec:
+      kind: Http
+      properties:
+        baseUrl: "https://webhook.site"
+      queries:
+        sample-query: |-
+          added:
+            url: "/c8d2e8c0-9f1e-45a1-a040-dbc7029cc388"
+            method: "POST"
+            body: |
+              {
+                "test": "{{after.Name}}"
+              }
+            headers:
+              Content-Type: application/json
