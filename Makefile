@@ -12,11 +12,18 @@ load: build
 kind-create:
 	kind create cluster --name $(KIND_CLUSTER_NAME)
 
-install-drasi:
-	drasi env kube
-	drasi init
+install-dapr:
+	helm repo add dapr https://dapr.github.io/helm-charts/
+	helm repo update
+	helm upgrade --install dapr dapr/dapr --version 1.16.0  --namespace dapr-system --create-namespace --set global.registry=docker.io/daprio --set dapr_operator.watchInterval=10s
 
-deploy: load
+install-drasi:
+	kubectl apply -f k8s/drasi/install.yaml
+
+install-drasi-providers:
+	kubectl apply -f k8s/drasi/kubernetes-drasi-resources.yaml
+
+install-drasi-operator: load
 	kubectl apply -f k8s/
 	kubectl replace --force -f k8s/30-deployment.yaml
 

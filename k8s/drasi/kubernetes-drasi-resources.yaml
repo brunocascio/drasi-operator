@@ -1,0 +1,696 @@
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiQueryContainer
+metadata:
+    name: dqc-default
+spec:
+    manifest:
+        kind: QueryContainer
+        apiVersion: v1
+        name: default
+        spec:
+            defaultStore: redis
+            queryHostCount: 1
+            results:
+                MONGO_RESULT_STORE_COLL_NAME: Results
+                MONGO_RESULT_STORE_DB_NAME: Drasi
+                MONGO_URI: mongodb://drasi-mongo:27017
+            storage:
+                memory:
+                    enableArchive: false
+                    kind: memory
+                redis:
+                    connectionString: redis://drasi-redis:6379
+                    kind: redis
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-postgresql
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: PostgreSQL
+        spec:
+            config_schema:
+                properties:
+                    database:
+                        type: string
+                    host:
+                        type: string
+                    password:
+                        type: string
+                    port:
+                        type: number
+                    ssl:
+                        default: false
+                        type: boolean
+                    tables:
+                        type: array
+                    user:
+                        type: string
+                required:
+                    - database
+                    - host
+                    - port
+                    - password
+                    - user
+                    - tables
+                type: object
+            services:
+                proxy:
+                    config_schema:
+                        properties:
+                            connector:
+                                default: PostgreSQL
+                                type: string
+                        type: object
+                    dapr:
+                        app-port: "4002"
+                    image: source-sql-proxy
+                reactivator:
+                    config_schema:
+                        properties:
+                            connector:
+                                default: PostgreSQL
+                                type: string
+                        type: object
+                    dapr:
+                        app-port: "80"
+                    deprovisionHandler: true
+                    image: source-debezium-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-mysql
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: MySQL
+        spec:
+            config_schema:
+                properties:
+                    database:
+                        type: string
+                    host:
+                        type: string
+                    password:
+                        type: string
+                    port:
+                        type: number
+                    ssl:
+                        default: false
+                        type: boolean
+                    tables:
+                        type: array
+                    user:
+                        type: string
+                required:
+                    - database
+                    - host
+                    - port
+                    - password
+                    - user
+                    - tables
+                type: object
+            services:
+                proxy:
+                    config_schema:
+                        properties:
+                            connector:
+                                default: MySQL
+                                type: string
+                        type: object
+                    dapr:
+                        app-port: "4002"
+                    image: source-sql-proxy
+                reactivator:
+                    config_schema:
+                        properties:
+                            connector:
+                                default: MySQL
+                                type: string
+                        type: object
+                    dapr:
+                        app-port: "80"
+                    deprovisionHandler: true
+                    image: source-debezium-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-sqlserver
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: SQLServer
+        spec:
+            config_schema:
+                properties:
+                    database:
+                        type: string
+                    encrypt:
+                        default: false
+                        type: boolean
+                    host:
+                        type: string
+                    password:
+                        type: string
+                    port:
+                        type: number
+                    tables:
+                        type: array
+                    trustServerCertificate:
+                        default: false
+                        type: boolean
+                    user:
+                        type: string
+                required:
+                    - database
+                    - host
+                    - port
+                    - password
+                    - user
+                    - tables
+                type: object
+            services:
+                proxy:
+                    config_schema:
+                        properties:
+                            connector:
+                                default: SQLServer
+                                type: string
+                        type: object
+                    dapr:
+                        app-port: "4002"
+                    image: source-sql-proxy
+                reactivator:
+                    config_schema:
+                        properties:
+                            connector:
+                                default: SQLServer
+                                type: string
+                        type: object
+                    dapr:
+                        app-port: "80"
+                    deprovisionHandler: true
+                    image: source-debezium-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-cosmosgremlin
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: CosmosGremlin
+        spec:
+            config_schema:
+                properties:
+                    accountEndpoint:
+                        type: string
+                    container:
+                        type: string
+                    database:
+                        type: string
+                required:
+                    - accountEndpoint
+                    - database
+                    - container
+                type: object
+            services:
+                proxy:
+                    dapr:
+                        app-port: "4002"
+                    image: source-gremlin-proxy
+                reactivator:
+                    config_schema:
+                        properties:
+                            partitionKey:
+                                type: string
+                        required:
+                            - partitionKey
+                        type: object
+                    image: source-cosmosdb-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-dataverse
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: Dataverse
+        spec:
+            config_schema:
+                properties:
+                    clientId:
+                        type: string
+                    endpoint:
+                        type: string
+                    entities:
+                        type: array
+                    interval:
+                        default: 60
+                        type: integer
+                    secret:
+                        type: string
+                required:
+                    - endpoint
+                    - clientId
+                    - secret
+                    - entities
+                type: object
+            services:
+                proxy:
+                    dapr:
+                        app-port: "80"
+                    image: source-dataverse-proxy
+                reactivator:
+                    image: source-dataverse-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-eventhub
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: EventHub
+        spec:
+            config_schema:
+                properties:
+                    bootstrapWindow:
+                        default: 0
+                        type: integer
+                    connectionString:
+                        type: string
+                    consumerGroup:
+                        default: $Default
+                        type: string
+                    eventHubs:
+                        type: array
+                    host:
+                        type: string
+                required:
+                    - eventHubs
+                type: object
+            services:
+                proxy:
+                    dapr:
+                        app-port: "80"
+                    image: source-eventhub-proxy
+                reactivator:
+                    dapr:
+                        app-port: "80"
+                    deprovisionHandler: true
+                    image: source-eventhub-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiSourceProvider
+metadata:
+    name: dsp-kubernetes
+spec:
+    manifest:
+        kind: SourceProvider
+        apiVersion: v1
+        name: Kubernetes
+        spec:
+            config_schema:
+                properties:
+                    kubeConfig:
+                        type: string
+                required:
+                    - kubeConfig
+                type: object
+            services:
+                proxy:
+                    dapr:
+                        app-port: "80"
+                    image: source-kubernetes-proxy
+                reactivator:
+                    dapr:
+                        app-port: "80"
+                    deprovisionHandler: true
+                    image: source-kubernetes-reactivator
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-debug
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: Debug
+        spec:
+            services:
+                reaction:
+                    config_schema:
+                        properties:
+                            portConfigKey:
+                                default: 8080
+                                type: number
+                        type: object
+                    endpoints:
+                        gateway:
+                            setting: internal
+                            target: $portConfigKey
+                    image: reaction-debug
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-debezium
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: Debezium
+        spec:
+            config_schema:
+                properties:
+                    brokers:
+                        type: array
+                    saslPassword:
+                        type: string
+                    saslUsername:
+                        type: string
+                    topic:
+                        type: string
+                required:
+                    - brokers
+                    - topic
+                type: object
+            services:
+                reaction:
+                    image: reaction-debezium
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-eventgrid
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: EventGrid
+        spec:
+            config_schema:
+                properties:
+                    eventGridKey:
+                        type: string
+                    eventGridSchema:
+                        default: CloudEvents
+                        enum:
+                            - CloudEvents
+                            - EventGrid
+                        type: string
+                    eventGridUri:
+                        type: string
+                    format:
+                        default: packed
+                        enum:
+                            - packed
+                            - unpacked
+                        type: string
+                required:
+                    - eventGridUri
+                type: object
+            services:
+                reaction:
+                    image: reaction-eventgrid
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-gremlin
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: Gremlin
+        spec:
+            config_schema:
+                properties:
+                    addedResultCommand:
+                        type: string
+                    deletedResultCommand:
+                        type: string
+                    gremlinHost:
+                        type: string
+                    gremlinPassword:
+                        type: string
+                    gremlinPort:
+                        type: number
+                    gremlinUsername:
+                        type: string
+                    updatedResultCommand:
+                        type: string
+                required:
+                    - gremlinHost
+                    - gremlinPort
+                type: object
+            services:
+                reaction:
+                    image: reaction-gremlin
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-result
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: Result
+        spec:
+            config_schema:
+                properties:
+                    QueryContainerId:
+                        type: string
+                type: object
+            services:
+                reaction:
+                    config_schema:
+                        properties:
+                            result-portConfigKey:
+                                default: 8080
+                                type: number
+                        type: object
+                    dapr:
+                        app-port: "8080"
+                    endpoints:
+                        gateway:
+                            setting: internal
+                            target: $result-portConfigKey
+                    image: reaction-result
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-signalr
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: SignalR
+        spec:
+            config_schema:
+                properties:
+                    connectionString:
+                        type: string
+                type: object
+            services:
+                reaction:
+                    config_schema:
+                        properties:
+                            signalr-portConfigKey:
+                                default: 8080
+                                type: number
+                        type: object
+                    endpoints:
+                        gateway:
+                            setting: internal
+                            target: $signalr-portConfigKey
+                    image: reaction-signalr
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-storage-queue
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: StorageQueue
+        spec:
+            config_schema:
+                properties:
+                    endpoint:
+                        type: string
+                    format:
+                        default: packed
+                        enum:
+                            - packed
+                            - unpacked
+                        type: string
+                    queueName:
+                        type: string
+                required:
+                    - queueName
+                type: object
+            services:
+                reaction:
+                    image: reaction-storage-queue
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-storedproc
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: StoredProc
+        spec:
+            config_schema:
+                properties:
+                    addedResultCommand:
+                        type: string
+                    databaseClient:
+                        type: string
+                    databaseDbname:
+                        type: string
+                    databaseHostname:
+                        type: string
+                    databasePassword:
+                        type: string
+                    databasePort:
+                        type: number
+                    databaseSsl:
+                        default: false
+                        type: boolean
+                    databaseUser:
+                        type: string
+                    deletedResultCommand:
+                        type: string
+                    updatedResultCommand:
+                        type: string
+                required:
+                    - databaseHostname
+                    - databasePort
+                    - databaseUser
+                    - databaseDbname
+                    - databaseClient
+                    - databasePassword
+                type: object
+            services:
+                reaction:
+                    image: reaction-storedproc
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-dataverse
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: Dataverse
+        spec:
+            config_schema:
+                properties:
+                    clientId:
+                        type: string
+                    endpoint:
+                        type: string
+                    secret:
+                        type: string
+                required:
+                    - endpoint
+                    - clientId
+                    - secret
+                type: object
+            services:
+                reaction:
+                    image: reaction-dataverse
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-sync-dapr-statestore
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: SyncDaprStateStore
+        spec:
+            services:
+                reaction:
+                    image: reaction-sync-dapr-statestore
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-post-dapr-pubsub
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: PostDaprPubSub
+        spec:
+            services:
+                reaction:
+                    image: reaction-post-dapr-pubsub
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-http
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: Http
+        spec:
+            config_schema:
+                properties:
+                    baseUrl:
+                        type: string
+                    timeout:
+                        type: number
+                    token:
+                        type: string
+                required:
+                    - baseUrl
+                type: object
+            services:
+                reaction:
+                    image: reaction-http
+        tag: ""

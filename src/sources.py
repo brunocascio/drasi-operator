@@ -4,8 +4,8 @@ import subprocess
   
 @kopf.on.delete('drasi.solutions.dev', 'v1alpha1', 'drasisources')
 def delete_source(spec, name, namespace, **kwargs):
-  source_name = spec.get("manifest").get("name")
-  subprocess.run(["drasi", "delete", "source", source_name], capture_output=True, text=True, check=True)
+  drasi_manifest_name = spec.get("manifest").get("name")
+  subprocess.run(["drasi", "delete", "source", drasi_manifest_name], capture_output=True, text=True, check=True)
 
 @kopf.on.create('drasi.solutions.dev', 'v1alpha1', 'drasisources')
 @kopf.on.resume('drasi.solutions.dev', 'v1alpha1', 'drasisources')

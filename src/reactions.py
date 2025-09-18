@@ -4,8 +4,8 @@ import subprocess
   
 @kopf.on.delete('drasi.solutions.dev', 'v1alpha1', 'drasireactions')
 def delete_reaction(spec, name, namespace, **kwargs):
-  reaction_name = spec.get("manifest").get("name")
-  subprocess.run(["drasi", "delete", "reaction", reaction_name], capture_output=True, text=True, check=True)
+  drasi_manifest_name = spec.get("manifest").get("name")
+  subprocess.run(["drasi", "delete", "reaction", drasi_manifest_name], capture_output=True, text=True, check=True)
 
 @kopf.on.create('drasi.solutions.dev', 'v1alpha1', 'drasireactions')
 @kopf.on.resume('drasi.solutions.dev', 'v1alpha1', 'drasireactions')

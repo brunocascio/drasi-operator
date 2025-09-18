@@ -2,10 +2,11 @@
 
 Quick steps to run the example locally with kind.
 
-Prereqs:
-- `docker` available locally
-- `kubectl` configured
-- `kind` installed
+Prerequisites:
+- `docker`
+- `kubectl`
+- `helm`
+- `kind`
 
 Run:
 
@@ -13,11 +14,17 @@ Run:
 # create a kind cluster
 make kind-create
 
-# Install drasi and deps
+# Install dapr dep
+make install-dapr
+
+# deploy custom operator to manage drasi
+make install-drasi-operator
+
+# Install drasi
 make install-drasi
 
-# deploy custom operator ot manage drasi resources
-make deploy
+# Install drasi
+make install-drasi-providers
 
 # apply sample to trigger the operator
 make apply-sample
