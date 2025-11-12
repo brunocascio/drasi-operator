@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y bash wget curl && \
 
 ARG DRASI_VERSION=0.9.2
 
-ADD https://github.com/drasi-project/drasi-platform/releases/download/${DRASI_VERSION}/drasi-linux-amd64 /usr/local/bin/drasi
+ADD https://github.com/drasi-project/drasi-platform/releases/download/${DRASI_VERSION}/drasi-linux-x64 /usr/local/bin/drasi
 
 RUN chmod +x /usr/local/bin/drasi
 
