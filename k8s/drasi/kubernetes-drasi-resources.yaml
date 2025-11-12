@@ -530,7 +530,7 @@ spec:
                         type: object
                     endpoints:
                         gateway:
-                            setting: internal
+                            setting: external
                             target: $signalr-portConfigKey
                     image: reaction-signalr
         tag: ""
@@ -693,4 +693,112 @@ spec:
             services:
                 reaction:
                     image: reaction-http
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-mcp
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: MCP
+        spec:
+            services:
+                reaction:
+                    config_schema:
+                        properties:
+                            port:
+                                default: 3000
+                                type: number
+                        type: object
+                    endpoints:
+                        gateway:
+                            setting: internal
+                            target: $port
+                    image: reaction-mcp
+        tag: ""
+---
+apiVersion: drasi.solutions.dev/v1alpha1
+kind: DrasiReactionProvider
+metadata:
+    name: drp-sync-vector-store
+spec:
+    manifest:
+        kind: ReactionProvider
+        apiVersion: v1
+        name: SyncVectorStore
+        spec:
+            config_schema:
+                properties:
+                    connectionString:
+                        description: Connection string for the vector store (e.g., 'Endpoint=host:port;ApiKey=key' for Qdrant, 'Endpoint=https://...;ApiKey=key' for Azure AI Search)
+                        type: string
+                    distanceFunction:
+                        default: CosineSimilarity
+                        description: Distance function for vector similarity
+                        enum:
+                            - CosineSimilarity
+                            - CosineDistance
+                            - EuclideanDistance
+                            - DotProductSimilarity
+                            - ManhattanDistance
+                        type: string
+                    embeddingApiKey:
+                        description: API key for the embedding service
+                        type: string
+                    embeddingDimensions:
+                        default: 3072
+                        description: Number of dimensions for embedding vectors
+                        maximum: 20000
+                        minimum: 1
+                        type: integer
+                    embeddingEndpoint:
+                        description: Endpoint URL for the embedding service
+                        type: string
+                    embeddingModel:
+                        default: text-embedding-3-large
+                        description: Model name/deployment name for embeddings
+                        type: string
+                    embeddingServiceType:
+                        description: Type of embedding service to use
+                        enum:
+                            - AzureOpenAI
+                        type: string
+                    indexKind:
+                        default: Hnsw
+                        description: Index type for vector search
+                        enum:
+                            - Hnsw
+                            - Flat
+                            - IvfFlat
+                            - DiskAnn
+                        type: string
+                    isFilterable:
+                        default: true
+                        description: Enable filtering on data fields
+                        type: boolean
+                    isFullTextSearchable:
+                        default: false
+                        description: Enable full-text search on content fields (Azure AI Search only)
+                        type: boolean
+                    vectorStoreType:
+                        description: Type of vector store to sync with (currently supported stores)
+                        enum:
+                            - Qdrant
+                            - AzureAISearch
+                            - InMemory
+                        type: string
+                required:
+                    - vectorStoreType
+                    - connectionString
+                    - embeddingServiceType
+                    - embeddingEndpoint
+                    - embeddingApiKey
+                    - embeddingModel
+                type: object
+            services:
+                reaction:
+                    image: reaction-sync-vectorstore
         tag: ""

@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y bash wget curl && \
   adduser --disabled-password --gecos '' kopf && \
   apt-get clean && rm -rf /var/lib/apt/lists/*
 
-ARG DRASI_VERSION=0.6.1
+ARG DRASI_VERSION=0.9.2
 
 ADD https://github.com/drasi-project/drasi-platform/releases/download/${DRASI_VERSION}/drasi-linux-arm64 /usr/local/bin/drasi
 

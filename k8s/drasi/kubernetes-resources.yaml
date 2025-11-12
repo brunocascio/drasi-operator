@@ -8,9 +8,9 @@ metadata:
 apiVersion: v1
 data:
     ACR: ghcr.io
-    DAPR_SIDECAR: daprio/daprd:latest
+    DAPR_SIDECAR: daprio/daprd:1.14.5
     IMAGE_PULL_POLICY: IfNotPresent
-    IMAGE_VERSION_TAG: 0.6.1
+    IMAGE_VERSION_TAG: 0.9.2
 kind: ConfigMap
 metadata:
     name: drasi-config
@@ -18,8 +18,8 @@ metadata:
 ---
 # Dapr installation placeholder
 # Install Dapr using Helm with registry: docker.io/daprio
-# Version: 
-# Command: helm install dapr dapr/dapr --version  --namespace dapr-system --create-namespace --set global.registry=docker.io/daprio --set dapr_operator.watchInterval=10s
+# Version: 1.14.5
+# Command: helm install dapr dapr/dapr --version 1.14.5 --namespace dapr-system --create-namespace --set global.registry=docker.io/daprio --set dapr_operator.watchInterval=10s
 ---
 apiVersion: scheduling.k8s.io/v1
 globalDefault: false
@@ -320,6 +320,17 @@ rules:
         - list
         - update
         - watch
+    - apiGroups:
+        - networking.k8s.io
+      resources:
+        - ingresses
+      verbs:
+        - create
+        - delete
+        - get
+        - list
+        - update
+        - watch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -333,6 +344,32 @@ roleRef:
 subjects:
     - kind: ServiceAccount
       name: drasi-resource-provider
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: drasi-resource-provider-cluster-role
+rules:
+    - apiGroups:
+        - ""
+      resources:
+        - services
+      verbs:
+        - get
+        - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+    name: drasi-resource-provider-cluster-rolebinding
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: drasi-resource-provider-cluster-role
+subjects:
+    - kind: ServiceAccount
+      name: drasi-resource-provider
+      namespace: drasi-system
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -353,7 +390,7 @@ spec:
                 dapr.io/app-port: "8080"
                 dapr.io/config: dapr-config
                 dapr.io/enabled: "true"
-                dapr.io/sidecar-image: daprio/daprd:latest
+                dapr.io/sidecar-image: daprio/daprd:1.14.5
             labels:
                 drasi/infra: resource-provider
         spec:
@@ -393,7 +430,31 @@ spec:
                             key: DAPR_SIDECAR
                             name: drasi-config
                             optional: true
-                  image: ghcr.io/drasi-project/kubernetes-provider:0.6.1
+                    - name: INGRESS_CLASS_NAME
+                      valueFrom:
+                        configMapKeyRef:
+                            key: INGRESS_CLASS_NAME
+                            name: drasi-config
+                            optional: true
+                    - name: INGRESS_LOAD_BALANCER_SERVICE
+                      valueFrom:
+                        configMapKeyRef:
+                            key: INGRESS_LOAD_BALANCER_SERVICE
+                            name: drasi-config
+                            optional: true
+                    - name: INGRESS_LOAD_BALANCER_NAMESPACE
+                      valueFrom:
+                        configMapKeyRef:
+                            key: INGRESS_LOAD_BALANCER_NAMESPACE
+                            name: drasi-config
+                            optional: true
+                    - name: INGRESS_ANNOTATIONS
+                      valueFrom:
+                        configMapKeyRef:
+                            key: INGRESS_ANNOTATIONS
+                            name: drasi-config
+                            optional: true
+                  image: ghcr.io/drasi-project/kubernetes-provider:0.9.2
                   imagePullPolicy: Always
                   name: kubernetes-provider
                   resources:
@@ -425,7 +486,7 @@ spec:
                 dapr.io/app-port: "8080"
                 dapr.io/config: dapr-config
                 dapr.io/enabled: "true"
-                dapr.io/sidecar-image: daprio/daprd:latest
+                dapr.io/sidecar-image: daprio/daprd:1.14.5
             labels:
                 drasi/infra: api
         spec:
@@ -437,7 +498,7 @@ spec:
                             fieldPath: metadata.namespace
                     - name: MONGO_URI
                       value: mongodb://drasi-mongo:27017
-                  image: ghcr.io/drasi-project/api:0.6.1
+                  image: ghcr.io/drasi-project/api:0.9.2
                   imagePullPolicy: Always
                   name: drasi-api
                   ports:

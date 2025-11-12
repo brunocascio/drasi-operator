@@ -18,7 +18,7 @@ install-dapr:
 	helm upgrade --install dapr dapr/dapr --version 1.16.0  --namespace dapr-system --create-namespace --set global.registry=docker.io/daprio --set dapr_operator.watchInterval=10s
 
 install-drasi:
-	kubectl apply -f k8s/drasi/install.yaml
+	kubectl apply -f k8s/drasi/kubernetes-resources.yaml
 
 install-drasi-providers:
 	kubectl apply -f k8s/drasi/kubernetes-drasi-resources.yaml
