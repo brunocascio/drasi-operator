@@ -13,6 +13,8 @@ ARG DRASI_VERSION=0.9.2
 
 ADD https://github.com/drasi-project/drasi-platform/releases/download/${DRASI_VERSION}/drasi-linux-arm64 /usr/local/bin/drasi
 
+RUN chmod +x /usr/local/bin/drasi
+
 USER kopf
 
 WORKDIR /app
